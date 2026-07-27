@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif - Persamaan Kuadrat SMA Fase F</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX for Latex Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                        }
+                    },
+                    aspectRatio: {
+                        '16/9': '16 / 9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        /* Glassmorphism effects */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+        /* Aspect Ratio 16:9 Container Frame */
+        .viewport-frame {
+            width: 100vw;
+            max-width: 1400px;
+            aspect-ratio: 16 / 9;
+            max-height: 92vh;
+        }
+        @media (max-aspect-ratio: 16/9) {
+            .viewport-frame {
+                width: 98vw;
+                height: auto;
+            }
+        }
+        .math-expr {
+            font-size: 1.05em;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 bg-slate-950">
+
+    <!-- MAIN 16:9 CONTAINER FRAME -->
+    <div id="mainContainer" class="viewport-frame glass-panel rounded-2xl shadow-2xl flex flex-col overflow-hidden relative border border-slate-800">
+        
+        <!-- TOP NAVIGATION BAR -->
+        <header class="h-14 sm:h-16 px-4 sm:px-6 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between shrink-0 z-20">
+            <!-- Brand & Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid font-mono text-lg">x²</i>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-sm font-bold text-slate-100 tracking-wide flex items-center gap-2">
+                        PERSAMAAN KUADRAT
+                        <span class="px-2 py-0.5 text-[10px] bg-blue-500/20 text-blue-400 rounded-full font-semibold border border-blue-500/30">SMA FASE F</span>
+                    </h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400">Penyusun: <span class="text-blue-300 font-medium">Handoyo Hutagalung, S.Pd., Gr.</span></p>
+                </div>
+            </div>
+
+            <!-- Main Navigation Links -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 text-blue-400 bg-blue-600/20">
+                    <i class="fa-solid fa-house mr-1.5"></i>Beranda
+                </button>
+                <button onclick="switchTab('tujuan')" id="nav-tujuan" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    <i class="fa-solid fa-bullseye mr-1.5"></i>Tujuan (5)
+                </button>
+                <button onclick="switchTab('materi')" id="nav-materi" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    <i class="fa-solid fa-book-open mr-1.5"></i>Uraian Materi
+                </button>
+                <button onclick="switchTab('latihan')" id="nav-latihan" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    <i class="fa-solid fa-pen-ruler mr-1.5"></i>Latihan (20)
+                </button>
+                <button onclick="switchTab('evaluasi')" id="nav-evaluasi" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    <i class="fa-solid fa-clipboard-check mr-1.5"></i>Evaluasi (20)
+                </button>
+            </nav>
+
+            <!-- Control Actions -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleAudio()" id="audioBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs transition" title="Efek Suara On/Off">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <button onclick="toggleFullscreen()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs transition" title="Layar Penuh">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW CONTAINER -->
+        <main class="flex-1 overflow-hidden relative bg-slate-900/40">
+
+            <!-- 1. BERANDA TAB -->
+            <section id="view-home" class="tab-content h-full p-4 sm:p-8 flex flex-col justify-between relative overflow-y-auto">
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-slate-900 to-indigo-950/30 -z-10"></div>
+                <div class="max-w-4xl mx-auto w-full flex-1 flex flex-col justify-center items-center text-center my-auto">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold mb-4">
+                        <i class="fa-solid fa-sparkles"></i> Media Pembelajaran Digital Matematika Interaktif
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-blue-400 leading-tight mb-4">
+                        PERSAMAAN KUADRAT INTERAKTIF
+                    </h2>
+                    <p class="text-xs sm:text-base text-slate-300 max-w-2xl leading-relaxed mb-6">
+                        Eksplorasi bentuk umum, 3 metode menentukan akar, sifat diskriminan, lab parabola interaktif, serta manfaat nyata persamaan kuadrat dalam kehidupan sehari-hari.
+                    </p>
+
+                    <!-- Profile Badge -->
+                    <div class="glass-card p-3 rounded-2xl flex items-center gap-4 mb-8 text-left border border-slate-700/60 max-w-md w-full">
+                        <div class="w-12 h-12 rounded-xl bg-blue-600/30 border border-blue-500/50 flex items-center justify-center text-blue-400 font-bold text-xl">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-blue-400 uppercase tracking-wider font-bold">Penyusun & Pengembang</div>
+                            <div class="text-sm font-bold text-slate-100">Handoyo Hutagalung, S.Pd., Gr.</div>
+                            <div class="text-xs text-slate-400">Guru Matematika - SMA Fase F</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Buttons -->
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="switchTab('tujuan')" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-600/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> Mulai Pembelajaran
+                        </button>
+                        <button onclick="switchTab('materi')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i> Uraian Materi & Lab Visual
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Footer -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto w-full border-t border-slate-800/80 pt-4">
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400">Tujuan Belajar</div>
+                        <div class="text-sm font-bold text-blue-400">5 Capaian Utama</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400">Uraian Materi</div>
+                        <div class="text-sm font-bold text-indigo-400">5 Sub-Materi</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400">Latihan Interaktif</div>
+                        <div class="text-sm font-bold text-emerald-400">20 Soal Variatif</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400">Evaluasi Capaian</div>
+                        <div class="text-sm font-bold text-purple-400">20 Soal Pilihan Ganda</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. TUJUAN PEMBELAJARAN TAB (5 TARGETS) -->
+            <section id="view-tujuan" class="tab-content hidden h-full p-4 sm:p-6 overflow-y-auto">
+                <div class="max-w-5xl mx-auto h-full flex flex-col justify-between">
+                    <div class="mb-3">
+                        <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-blue-500"></i> Tujuan Pembelajaran (SMA Fase F)
+                        </h2>
+                        <p class="text-xs text-slate-400">5 Indikator capaian pembelajaran yang harus dikuasai peserta didik dalam modul interaktif ini.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 flex-1 overflow-y-auto py-1">
+                        <!-- TP 1 -->
+                        <div class="glass-card p-4 rounded-2xl border border-blue-500/20 flex gap-3 items-start relative overflow-hidden group">
+                            <div class="w-9 h-9 rounded-xl bg-blue-600/20 text-blue-400 font-extrabold flex items-center justify-center shrink-0 text-base border border-blue-500/30">1</div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-slate-100 mb-1 group-hover:text-blue-400 transition">Pengertian & Bentuk Persamaan Kuadrat</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">Peserta didik dapat mengetahui dan memahami pengertian serta bentuk umum persamaan kuadrat <span class="math-expr text-blue-300">$ax^2 + bx + c = 0$</span> dengan <span class="math-expr">$a \neq 0$</span>.</p>
+                            </div>
+                        </div>
+
+                        <!-- TP 2 -->
+                        <div class="glass-card p-4 rounded-2xl border border-indigo-500/20 flex gap-3 items-start relative overflow-hidden group">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-600/20 text-indigo-400 font-extrabold flex items-center justify-center shrink-0 text-base border border-indigo-500/30">2</div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-slate-100 mb-1 group-hover:text-indigo-400 transition">Akar-Akar Persamaan Kuadrat</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">Peserta didik dapat menentukan akar-akar persamaan kuadrat (<span class="math-expr">$x_1$</span> dan <span class="math-expr">$x_2$</span>) sebagai pembuat nilai nol pada persamaan.</p>
+                            </div>
+                        </div>
+
+                        <!-- TP 3 -->
+                        <div class="glass-card p-4 rounded-2xl border border-purple-500/20 flex gap-3 items-start relative overflow-hidden group">
+                            <div class="w-9 h-9 rounded-xl bg-purple-600/20 text-purple-400 font-extrabold flex items-center justify-center shrink-0 text-base border border-purple-500/30">3</div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-slate-100 mb-1 group-hover:text-purple-400 transition">3 Metode Pemfaktoran Utama</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">Peserta didik dapat memfaktorkan persamaan kuadrat dengan cara <strong>Faktorisasi</strong>, <strong>Melengkapkan Kuadrat Sempurna</strong>, dan <strong>Rumus ABC</strong>.</p>
+                            </div>
+                        </div>
+
+                        <!-- TP 4 -->
+                        <div class="glass-card p-4 rounded-2xl border border-amber-500/20 flex gap-3 items-start relative overflow-hidden group">
+                            <div class="w-9 h-9 rounded-xl bg-amber-600/20 text-amber-400 font-extrabold flex items-center justify-center shrink-0 text-base border border-amber-500/30">4</div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-slate-100 mb-1 group-hover:text-amber-400 transition">Jenis-Jenis Persamaan Kuadrat & Akar</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">Peserta didik dapat mengetahui jenis-jenis persamaan kuadrat serta menganalisis jenis akar berdasarkan nilai Diskriminan (<span class="math-expr">$D = b^2 - 4ac$</span>).</p>
+                            </div>
+                        </div>
+
+                        <!-- TP 5 -->
+                        <div class="glass-card p-4 rounded-2xl border border-emerald-500/20 flex gap-3 items-start relative overflow-hidden group md:col-span-2 lg:col-span-2">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-600/20 text-emerald-400 font-extrabold flex items-center justify-center shrink-0 text-base border border-emerald-500/30">5</div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-slate-100 mb-1 group-hover:text-emerald-400 transition">Manfaat dalam Kehidupan Sehari-hari</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">Peserta didik dapat mengetahui dan menganalisis manfaat persamaan kuadrat dalam kehidupan sehari-hari, seperti lintasan gerak parabola (lemparan bola, roket), arsitektur jembatan gantung, dan perhitungan optimasi keuntungan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Nav -->
+                    <div class="mt-3 flex justify-end shrink-0">
+                        <button onclick="switchTab('materi')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-blue-600/30">
+                            Lanjut ke Uraian Materi <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. URAIAN MATERI TAB -->
+            <section id="view-materi" class="tab-content hidden h-full flex flex-col md:flex-row overflow-hidden">
+                <!-- Sidebar Sub-Materi Menu -->
+                <div class="w-full md:w-64 bg-slate-950/80 border-r border-slate-800 p-3 flex md:flex-col gap-2 overflow-x-auto shrink-0">
+                    <div class="hidden md:block text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">Klasifikasi Materi</div>
+                    <button onclick="showSubMateri('sub1')" id="btn-sub1" class="submateri-btn text-left px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600/20 text-blue-400 border border-blue-500/30 shrink-0">
+                        1. Pengertian & Bentuk Umum
+                    </button>
+                    <button onclick="showSubMateri('sub2')" id="btn-sub2" class="submateri-btn text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 shrink-0">
+                        2. 3 Metode Pemfaktoran
+                    </button>
+                    <button onclick="showSubMateri('sub3')" id="btn-sub3" class="submateri-btn text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 shrink-0">
+                        3. Jenis Persamaan & Diskriminan
+                    </button>
+                    <button onclick="showSubMateri('sub4')" id="btn-sub4" class="submateri-btn text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 shrink-0">
+                        4. Manfaat Sehari-hari
+                    </button>
+                    <button onclick="showSubMateri('sub5')" id="btn-sub5" class="submateri-btn text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 shrink-0">
+                        5. Lab Parabola & Kalkulator
+                    </button>
+                </div>
+
+                <!-- Content Area Sub-Materi -->
+                <div class="flex-1 p-4 sm:p-6 overflow-y-auto">
+                    
+                    <!-- Sub 1: Pengertian & Bentuk Umum -->
+                    <div id="sub1" class="submateri-content space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <h3 class="text-lg font-bold text-blue-400">1. Pengertian & Bentuk Umum Persamaan Kuadrat</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            <strong>Persamaan kuadrat</strong> adalah persamaan polinomial (suku banyak) yang variabelnya memiliki pangkat tertinggi sama dengan dua (2).
+                        </p>
+                        
+                        <div class="glass-card p-4 rounded-xl border border-blue-500/30 text-center my-3 bg-blue-950/20">
+                            <div class="text-xs text-blue-400 font-semibold mb-1">Bentuk Umum Persamaan Kuadrat:</div>
+                            <div class="text-xl sm:text-2xl font-bold text-white tracking-wider my-2">
+                                $ax^2 + bx + c = 0$
+                            </div>
+                            <p class="text-xs text-slate-400">
+                                Syarat: $a, b, c \in \mathbb{R}$ dan $a \neq 0$. <br>
+                                $a$ = koefisien $x^2$, $b$ = koefisien $x$, dan $c$ = konstanta.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                                <span class="text-xs font-bold text-blue-400">Persamaan Biasa:</span>
+                                <div class="text-xs text-slate-300 mt-1">$x^2 - 5x + 6 = 0$</div>
+                                <div class="text-[10px] text-slate-500">$a=1, b=-5, c=6$</div>
+                            </div>
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                                <span class="text-xs font-bold text-indigo-400">Persamaan Murni:</span>
+                                <div class="text-xs text-slate-300 mt-1">$x^2 - 16 = 0$</div>
+                                <div class="text-[10px] text-slate-500">$a=1, b=0, c=-16$</div>
+                            </div>
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                                <span class="text-xs font-bold text-purple-400">Tak Lengkap:</span>
+                                <div class="text-xs text-slate-300 mt-1">$3x^2 + 6x = 0$</div>
+                                <div class="text-[10px] text-slate-500">$a=3, b=6, c=0$</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub 2: 3 Metode Pemfaktoran -->
+                    <div id="sub2" class="submateri-content hidden space-y-4">
+                        <h3 class="text-lg font-bold text-blue-400 border-b border-slate-800 pb-2">2. Menentukan Akar dengan 3 Metode Utama</h3>
+                        
+                        <!-- Metode 1: Faktorisasi -->
+                        <div class="glass-card p-4 rounded-xl border border-slate-700">
+                            <h4 class="font-bold text-xs text-blue-300 mb-1"><i class="fa-solid fa-code-branch mr-1"></i> A. Metode Faktorisasi</h4>
+                            <p class="text-xs text-slate-300">Mengubah $ax^2 + bx + c = 0$ menjadi $(x + p)(x + q) = 0$. Syarat: $p + q = b$ dan $p \cdot q = c$ (untuk $a=1$).</p>
+                            <div class="mt-2 p-2 bg-slate-950 rounded text-xs text-slate-400 font-mono">
+                                $x^2 - 5x + 6 = 0 \Rightarrow (x - 2)(x - 3) = 0 \Rightarrow x_1 = 2 \text{ atau } x_2 = 3$
+                            </div>
+                        </div>
+
+                        <!-- Metode 2: Kuadrat Sempurna -->
+                        <div class="glass-card p-4 rounded-xl border border-slate-700">
+                            <h4 class="font-bold text-xs text-purple-300 mb-1"><i class="fa-solid fa-square mr-1"></i> B. Melengkapkan Kuadrat Sempurna</h4>
+                            <p class="text-xs text-slate-300">Mengubah bentuk menjadi $\left(x + \frac{b}{2}\right)^2 = \left(\frac{b}{2}\right)^2 - c$.</p>
+                            <div class="mt-2 p-2 bg-slate-950 rounded text-xs text-slate-400 font-mono">
+                                $x^2 + 6x + 5 = 0 \Rightarrow (x+3)^2 = 9 - 5 = 4 \Rightarrow x + 3 = \pm 2 \Rightarrow x_1 = -1, x_2 = -5$
+                            </div>
+                        </div>
+
+                        <!-- Metode 3: Rumus ABC -->
+                        <div class="glass-card p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/10">
+                            <h4 class="font-bold text-xs text-emerald-400 mb-1"><i class="fa-solid fa-calculator mr-1"></i> C. Rumus Kuadratik (Rumus ABC)</h4>
+                            <p class="text-xs text-slate-300 mb-2">Metode universal yang dapat menyelesaikan seluruh jenis persamaan kuadrat:</p>
+                            <div class="text-center font-bold text-emerald-300 text-sm py-1 bg-slate-950 rounded-lg">
+                                $$x_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub 3: Jenis Persamaan & Diskriminan -->
+                    <div id="sub3" class="submateri-content hidden space-y-4">
+                        <h3 class="text-lg font-bold text-blue-400 border-b border-slate-800 pb-2">3. Jenis-Jenis Persamaan Kuadrat & Sifat Diskriminan ($D$)</h3>
+                        <p class="text-xs text-slate-300">
+                            Nilai Diskriminan ($D = b^2 - 4ac$) menentukan jenis-jenis akar dan karakteristik persamaan kuadrat:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="glass-card p-3 rounded-xl border border-emerald-500/30">
+                                <div class="text-xs font-bold text-emerald-400 mb-1">$D > 0$</div>
+                                <div class="text-xs font-semibold text-slate-200">Dua Akar Real Berbeda</div>
+                                <p class="text-[11px] text-slate-400 mt-1">Grafik parabola memotong sumbu-$X$ di dua titik terpisah.</p>
+                            </div>
+                            <div class="glass-card p-3 rounded-xl border border-amber-500/30">
+                                <div class="text-xs font-bold text-amber-400 mb-1">$D = 0$</div>
+                                <div class="text-xs font-semibold text-slate-200">Dua Akar Real Kembar</div>
+                                <p class="text-[11px] text-slate-400 mt-1">Grafik parabola menyinggung sumbu-$X$ tepat di satu titik.</p>
+                            </div>
+                            <div class="glass-card p-3 rounded-xl border border-rose-500/30">
+                                <div class="text-xs font-bold text-rose-400 mb-1">$D < 0$</div>
+                                <div class="text-xs font-semibold text-slate-200">Akar Tidak Real (Imajiner)</div>
+                                <p class="text-[11px] text-slate-400 mt-1">Grafik melayang di atas/bawah sumbu-$X$ (Definit Positif/Negatif).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub 4: Manfaat Persamaan Kuadrat dalam Kehidupan Sehari-hari -->
+                    <div id="sub4" class="submateri-content hidden space-y-4">
+                        <h3 class="text-lg font-bold text-blue-400 border-b border-slate-800 pb-2">4. Manfaat Persamaan Kuadrat dalam Kehidupan Sehari-hari</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Banyak fenomena alam, fisika, teknik, dan ekonomi dalam kehidupan sehari-hari yang dapat dimodelkan menggunakan bentuk kurva parabola persamaan kuadrat.
+                        </p>
+
+                        <!-- Real-World Interactive Basketball Trajectory Simulator -->
+                        <div class="glass-panel p-4 rounded-xl border border-emerald-500/30">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
+                                <div>
+                                    <h4 class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-basketball"></i> Simulasi Interaktif: Lintasan Lemparan Bola Basket
+                                    </h4>
+                                    <p class="text-[11px] text-slate-400">Persamaan $h(t) = v_0 t - 5t^2$ memodelkan ketinggian bola terhadap waktu $t$.</p>
+                                </div>
+                                <button onclick="shootBasketball()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-play"></i> Lempar Bola
+                                </button>
+                            </div>
+
+                            <div class="bg-slate-950 rounded-xl border border-slate-800 p-2 relative flex items-center justify-center">
+                                <canvas id="basketCanvas" width="450" height="180" class="w-full h-auto max-h-[180px] rounded"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="glass-card p-3 rounded-xl border border-slate-700">
+                                <h5 class="text-xs font-bold text-blue-300 mb-1"><i class="fa-solid fa-bridge-water mr-1"></i> Arsitektur & Jembatan Gantung</h5>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">Kabel utama penopang jembatan gantung membedakan beban merata sehingga membentuk kurva parabola matematis yang kokoh dan stabil.</p>
+                            </div>
+                            <div class="glass-card p-3 rounded-xl border border-slate-700">
+                                <h5 class="text-xs font-bold text-indigo-300 mb-1"><i class="fa-solid fa-chart-line-up mr-1"></i> Perhitungan Keuntungan Maksimum</h5>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">Fungsi pendapatan $L(x) = -ax^2 + bx - c$ digunakan pengusaha untuk menentukan titik puncak penjualan dengan keuntungan maksimal.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub 5: Lab Parabola & Kalkulator ABC -->
+                    <div id="sub5" class="submateri-content hidden space-y-4">
+                        <h3 class="text-lg font-bold text-blue-400 border-b border-slate-800 pb-2">5. Lab Visualisasi Parabola Interaktif & Kalkulator Solusi</h3>
+                        
+                        <!-- Interactive Parabola Visualizer -->
+                        <div class="glass-panel p-4 rounded-xl border border-slate-700">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                                <h4 class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                                    <i class="fa-solid fa-sliders"></i> Eksplorasi Koefisien Parabola $y = ax^2 + bx + c$
+                                </h4>
+                                <div id="parabolaEquationText" class="px-3 py-1 bg-slate-900 rounded-lg text-xs font-mono font-bold text-blue-300 border border-slate-700">
+                                    $y = 1x^2 + 0x - 4$
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                <div class="space-y-3 bg-slate-950/50 p-3 rounded-lg border border-slate-800 text-xs">
+                                    <div>
+                                        <label class="flex justify-between text-slate-300 font-semibold mb-1">
+                                            <span>Koefisien $a$:</span> <span id="valA" class="text-blue-400 font-mono">1</span>
+                                        </label>
+                                        <input type="range" id="sliderA" min="-5" max="5" step="0.5" value="1" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500" oninput="updateParabola()">
+                                    </div>
+                                    <div>
+                                        <label class="flex justify-between text-slate-300 font-semibold mb-1">
+                                            <span>Koefisien $b$:</span> <span id="valB" class="text-blue-400 font-mono">0</span>
+                                        </label>
+                                        <input type="range" id="sliderB" min="-10" max="10" step="1" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500" oninput="updateParabola()">
+                                    </div>
+                                    <div>
+                                        <label class="flex justify-between text-slate-300 font-semibold mb-1">
+                                            <span>Konstanta $c$:</span> <span id="valC" class="text-blue-400 font-mono">-4</span>
+                                        </label>
+                                        <input type="range" id="sliderC" min="-10" max="10" step="1" value="-4" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500" oninput="updateParabola()">
+                                    </div>
+                                    <div class="pt-2 border-t border-slate-800 text-[11px] space-y-1">
+                                        <div class="flex justify-between">
+                                            <span class="text-slate-400">Diskriminan ($D$):</span>
+                                            <span id="calcD" class="font-bold text-white">16</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-slate-400">Titik Puncak ($x_p, y_p$):</span>
+                                            <span id="calcVertex" class="font-bold text-blue-300">(0, -4)</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-slate-400">Akar-Akar ($x_1, x_2$):</span>
+                                            <span id="calcRoots" class="font-bold text-emerald-400">-2 dan 2</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-2 bg-slate-950 rounded-xl border border-slate-800 relative flex items-center justify-center p-1">
+                                    <canvas id="parabolaCanvas" width="400" height="210" class="w-full h-auto max-h-[210px] rounded"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ABC Calculator -->
+                        <div class="glass-panel p-4 rounded-xl border border-slate-700">
+                            <h4 class="text-xs font-bold text-blue-300 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-calculator"></i> Kalkulator Solusi Otomatis Rumus ABC
+                            </h4>
+                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                <input type="number" id="calcInA" value="1" placeholder="a" class="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-center text-xs text-white">
+                                <span class="text-xs text-slate-400">$x^2 +$</span>
+                                <input type="number" id="calcInB" value="-3" placeholder="b" class="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-center text-xs text-white">
+                                <span class="text-xs text-slate-400">$x +$</span>
+                                <input type="number" id="calcInC" value="-10" placeholder="c" class="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-center text-xs text-white">
+                                <span class="text-xs text-slate-400 font-bold">= 0</span>
+                                <button onclick="solveABC()" class="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-bold transition">Hitung Langkah</button>
+                            </div>
+
+                            <div id="abcResultStep" class="p-3 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-300 space-y-1">
+                                <!-- Computed dynamic steps -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 4. LATIHAN SOAL TAB (20 SOAL VARIATIF) -->
+            <section id="view-latihan" class="tab-content hidden h-full p-4 sm:p-6 flex flex-col overflow-y-auto">
+                <div class="max-w-4xl mx-auto w-full h-full flex flex-col">
+                    <!-- Header Bar -->
+                    <div class="flex items-center justify-between mb-3 shrink-0">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-pen-ruler text-emerald-400"></i> Latihan Interaktif (20 Soal Variatif)
+                            </h2>
+                            <p class="text-[11px] text-slate-400">Latih pemahamanmu dengan beragam tipe soal interaktif.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-300">Soal <span id="latCurrentNum" class="text-blue-400">1</span>/20</span>
+                            <div class="w-24 bg-slate-800 rounded-full h-2">
+                                <div id="latProgressBar" class="bg-blue-500 h-2 rounded-full w-[5%] transition-all"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Card Container -->
+                    <div id="latihanCard" class="glass-card p-5 rounded-2xl border border-slate-700 flex-1 flex flex-col justify-between overflow-y-auto">
+                        <!-- Dynamic content populated by JS -->
+                    </div>
+
+                    <!-- Bottom Nav Controls -->
+                    <div class="flex items-center justify-between mt-3 shrink-0">
+                        <button onclick="prevLatihan()" id="btnLatPrev" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs disabled:opacity-40" disabled>
+                            <i class="fa-solid fa-chevron-left mr-1"></i> Sebelumnya
+                        </button>
+                        <button onclick="showLatihanHint()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold text-xs flex items-center gap-1">
+                            <i class="fa-solid fa-lightbulb"></i> Petunjuk
+                        </button>
+                        <button onclick="nextLatihan()" id="btnLatNext" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs">
+                            Selanjutnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. EVALUASI TAB (20 SOAL PILIHAN GANDA) -->
+            <section id="view-evaluasi" class="tab-content hidden h-full p-4 sm:p-6 flex flex-col overflow-y-auto">
+                <div class="max-w-4xl mx-auto w-full h-full flex flex-col">
+                    
+                    <!-- Intro State -->
+                    <div id="evalIntro" class="glass-card p-6 rounded-2xl border border-slate-700 text-center max-w-2xl mx-auto my-auto space-y-4">
+                        <div class="w-16 h-16 rounded-2xl bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center text-2xl mx-auto">
+                            <i class="fa-solid fa-clipboard-question"></i>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">Evaluasi Pemahaman Persamaan Kuadrat</h2>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Uji pemahaman akhir Anda melalui <strong>20 Soal Pilihan Ganda</strong>. Setiap soal memiliki pilihan jawaban A, B, C, D, E dengan 1 jawaban benar.
+                        </p>
+                        <div class="grid grid-cols-2 gap-3 text-left max-w-sm mx-auto bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs">
+                            <div class="text-slate-400"><i class="fa-solid fa-list-ol mr-1 text-purple-400"></i> Jumlah Soal:</div>
+                            <div class="font-bold text-white">20 Butir</div>
+                            <div class="text-slate-400"><i class="fa-solid fa-clock mr-1 text-purple-400"></i> Waktu:</div>
+                            <div class="font-bold text-white">25 Menit</div>
+                            <div class="text-slate-400"><i class="fa-solid fa-award mr-1 text-purple-400"></i> KKM Target:</div>
+                            <div class="font-bold text-emerald-400">75 / 100</div>
+                        </div>
+                        <button onclick="startEvaluasi()" class="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm shadow-lg shadow-purple-600/30 transition transform hover:-translate-y-0.5">
+                            <i class="fa-solid fa-play mr-2"></i> Mulai Tes Evaluasi Sekarang
+                        </button>
+                    </div>
+
+                    <!-- Active Test State -->
+                    <div id="evalTest" class="hidden flex-1 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3 shrink-0">
+                            <div>
+                                <span class="text-xs font-bold text-purple-400 uppercase tracking-wider">Tes Evaluasi Persamaan Kuadrat</span>
+                                <h3 class="text-sm font-bold text-white">Soal No. <span id="evalNum">1</span> / 20</h3>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="px-3 py-1 bg-slate-950 rounded-lg border border-slate-800 text-xs font-mono text-amber-400 font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-stopwatch"></i> <span id="evalTimer">25:00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Question Box -->
+                        <div id="evalQuestionBox" class="glass-card p-5 rounded-2xl border border-slate-700 flex-1 flex flex-col justify-between overflow-y-auto">
+                            <!-- Dynamic Content -->
+                        </div>
+
+                        <!-- Eval Nav Buttons -->
+                        <div class="flex items-center justify-between mt-3 shrink-0">
+                            <button onclick="prevEval()" id="btnEvalPrev" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs disabled:opacity-40">
+                                <i class="fa-solid fa-chevron-left mr-1"></i> Soal Sebelumnya
+                            </button>
+                            <button onclick="nextEval()" id="btnEvalNext" class="px-5 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-600/30">
+                                Soal Selanjutnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                            </button>
+                            <button onclick="finishEvalPrompt()" id="btnEvalFinish" class="hidden px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/30">
+                                <i class="fa-solid fa-check-circle mr-1"></i> Selesaikan Tes
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Result Summary State -->
+                    <div id="evalResult" class="hidden glass-card p-6 rounded-2xl border border-slate-700 text-center max-w-xl mx-auto my-auto space-y-4">
+                        <div id="evalResultBadge" class="w-20 h-20 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-3xl mx-auto">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-white mb-1">Hasil Evaluasi Belajar</h2>
+                            <p class="text-xs text-slate-400">Modul Persamaan Kuadrat SMA Fase F</p>
+                        </div>
+                        <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                            <div class="text-xs text-slate-400">Nilai Akhir Anda</div>
+                            <div id="evalScoreText" class="text-4xl font-black text-blue-400 my-1">90</div>
+                            <div id="evalFeedbackText" class="text-xs font-semibold text-emerald-400">Luar Biasa! Anda Menguasai Materi Persamaan Kuadrat dengan Sangat Baik.</div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-xs text-left">
+                            <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800">
+                                <span class="text-slate-400">Jawaban Benar:</span>
+                                <span id="evalCorrectCount" class="font-bold text-emerald-400 block text-base">18 / 20</span>
+                            </div>
+                            <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800">
+                                <span class="text-slate-400">Status Capaian:</span>
+                                <span id="evalStatusText" class="font-bold text-blue-400 block text-base">TUNTAS</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="startEvaluasi()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Tes
+                            </button>
+                            <button onclick="switchTab('home')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30">
+                                Kembali ke Beranda
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT APP LOGIC & DATASETS -->
+    <script>
+        /* ----------------------------------------------------
+           AUDIO SYNTHESIZER (Web Audio API - No External Files)
+        ---------------------------------------------------- */
+        let audioEnabled = true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.15); // E5
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+                    osc.frequency.exponentialRampToValueAtTime(164.81, audioCtx.currentTime + 0.2); // E3
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.2);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                }
+            } catch (e) { console.log(e); }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('audioBtn');
+            btn.innerHTML = audioEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark text-rose-400"></i>';
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(()=>{});
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        /* ----------------------------------------------------
+           NAVIGATION CONTROLLER
+        ---------------------------------------------------- */
+        function switchTab(tabId) {
+            playSound('click');
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-400', 'bg-blue-600/20');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('text-blue-400', 'bg-blue-600/20');
+            }
+
+            if (tabId === 'materi') {
+                setTimeout(() => {
+                    updateParabola();
+                    drawBasketballCanvas(0);
+                }, 100);
+            }
+            renderMath();
+        }
+
+        function showSubMateri(subId) {
+            playSound('click');
+            document.querySelectorAll('.submateri-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(subId).classList.remove('hidden');
+
+            document.querySelectorAll('.submateri-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600/20', 'text-blue-400', 'border', 'border-blue-500/30');
+                btn.classList.add('text-slate-400');
+            });
+            const activeSubBtn = document.getElementById('btn-' + subId);
+            if (activeSubBtn) {
+                activeSubBtn.classList.remove('text-slate-400');
+                activeSubBtn.classList.add('bg-blue-600/20', 'text-blue-400', 'border', 'border-blue-500/30');
+            }
+            if (subId === 'sub4') setTimeout(() => drawBasketballCanvas(0), 50);
+            if (subId === 'sub5') setTimeout(updateParabola, 50);
+            renderMath();
+        }
+
+        function renderMath() {
+            setTimeout(() => {
+                if (window.renderMathInElement) {
+                    renderMathInElement(document.body, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false}
+                        ],
+                        throwOnError: false
+                    });
+                }
+            }, 30);
+        }
+
+        /* ----------------------------------------------------
+           BASKETBALL TRAJECTORY PARABOLA SIMULATOR
+        ---------------------------------------------------- */
+        let basketballAnimId = null;
+        function drawBasketballCanvas(progress = 0) {
+            const canvas = document.getElementById('basketCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Ground & Hoop
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(0, h - 20, w, 20);
+
+            // Ring Basket
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(w - 40, h - 90, 15, 0, Math.PI); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(w - 25, h - 140, 6, 120); // pole
+
+            // Parabola Trajectory Line
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 40; x <= w - 40; x += 5) {
+                const normX = (x - 40) / (w - 80);
+                const normY = 4 * normX * (1 - normX); // parabola formula h(x) = 4x(1-x)
+                const y = (h - 40) - (normY * (h - 80));
+                if (x === 40) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Basketball Position
+            const bx = 40 + progress * (w - 80);
+            const normX = progress;
+            const normY = 4 * normX * (1 - normX);
+            const by = (h - 40) - (normY * (h - 80));
+
+            ctx.fillStyle = '#ea580c';
+            ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+        }
+
+        function shootBasketball() {
+            playSound('click');
+            if (basketballAnimId) cancelAnimationFrame(basketballAnimId);
+            let p = 0;
+            function step() {
+                p += 0.015;
+                drawBasketballCanvas(p);
+                if (p < 1.0) {
+                    basketballAnimId = requestAnimationFrame(step);
+                } else {
+                    playSound('correct');
+                }
+            }
+            step();
+        }
+
+        /* ----------------------------------------------------
+           INTERACTIVE PARABOLA CANVAS EXPLORER
+        ---------------------------------------------------- */
+        function updateParabola() {
+            const a = parseFloat(document.getElementById('sliderA').value);
+            const b = parseFloat(document.getElementById('sliderB').value);
+            const c = parseFloat(document.getElementById('sliderC').value);
+
+            document.getElementById('valA').innerText = a;
+            document.getElementById('valB').innerText = b;
+            document.getElementById('valC').innerText = c;
+
+            // Update Equation Text
+            let eqStr = `y = ${a === 1 ? '' : a === -1 ? '-' : a}x^2`;
+            if (b > 0) eqStr += ` + ${b === 1 ? '' : b}x`;
+            else if (b < 0) eqStr += ` - ${Math.abs(b) === 1 ? '' : Math.abs(b)}x`;
+            if (c > 0) eqStr += ` + ${c}`;
+            else if (c < 0) eqStr += ` - ${Math.abs(c)}`;
+            document.getElementById('parabolaEquationText').innerHTML = `$${eqStr}$`;
+
+            // Calculations
+            const D = (b * b) - (4 * a * c);
+            const xp = a !== 0 ? -b / (2 * a) : 0;
+            const yp = a !== 0 ? -D / (4 * a) : c;
+
+            document.getElementById('calcD').innerText = D;
+            document.getElementById('calcVertex').innerText = `(${xp.toFixed(1)}, ${yp.toFixed(1)})`;
+
+            if (D > 0 && a !== 0) {
+                const x1 = (-b + Math.sqrt(D)) / (2 * a);
+                const x2 = (-b - Math.sqrt(D)) / (2 * a);
+                document.getElementById('calcRoots').innerText = `${x1.toFixed(2)} dan ${x2.toFixed(2)}`;
+            } else if (D === 0 && a !== 0) {
+                document.getElementById('calcRoots').innerText = `${xp.toFixed(2)} (Kembar)`;
+            } else {
+                document.getElementById('calcRoots').innerText = 'Imajiner (Tidak Ada Akar Real)';
+            }
+
+            // Canvas Draw
+            const canvas = document.getElementById('parabolaCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Grid & Axes
+            const originX = w / 2;
+            const originY = h / 2;
+            const scale = 15; // 15px per unit
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += scale) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += scale) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // Axis lines
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, originY); ctx.lineTo(w, originY); ctx.stroke(); // X
+            ctx.beginPath(); ctx.moveTo(originX, 0); ctx.lineTo(originX, h); ctx.stroke(); // Y
+
+            // Draw Curve
+            if (a !== 0) {
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                let started = false;
+
+                for (let px = 0; px <= w; px++) {
+                    const xVal = (px - originX) / scale;
+                    const yVal = a * xVal * xVal + b * xVal + c;
+                    const py = originY - (yVal * scale);
+
+                    if (py >= -100 && py <= h + 100) {
+                        if (!started) { ctx.moveTo(px, py); started = true; }
+                        else ctx.lineTo(px, py);
+                    }
+                }
+                ctx.stroke();
+
+                // Draw Vertex
+                const pxV = originX + (xp * scale);
+                const pyV = originY - (yp * scale);
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.arc(pxV, pyV, 4, 0, Math.PI * 2); ctx.fill();
+            }
+
+            renderMath();
+        }
+
+        /* ----------------------------------------------------
+           RUMUS ABC STEP CALCULATOR
+        ---------------------------------------------------- */
+        function solveABC() {
+            playSound('click');
+            const a = parseFloat(document.getElementById('calcInA').value) || 0;
+            const b = parseFloat(document.getElementById('calcInB').value) || 0;
+            const c = parseFloat(document.getElementById('calcInC').value) || 0;
+            const resBox = document.getElementById('abcResultStep');
+
+            if (a === 0) {
+                resBox.innerHTML = '<span class="text-rose-400 font-bold">Bukan persamaan kuadrat karena a = 0!</span>';
+                return;
+            }
+
+            const D = (b * b) - (4 * a * c);
+            let html = `<div><strong>Persamaan:</strong> $${a}x^2 ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)}x ${c >= 0 ? '+ ' + c : '- ' + Math.abs(c)} = 0$</div>`;
+            html += `<div><strong>Langkah 1:</strong> Identifikasi nilai $a = ${a}, b = ${b}, c = ${c}$.</div>`;
+            html += `<div><strong>Langkah 2:</strong> Hitung Diskriminan $D = b^2 - 4ac = (${b})^2 - 4(${a})(${c}) = ${D}$.</div>`;
+
+            if (D > 0) {
+                const x1 = (-b + Math.sqrt(D)) / (2 * a);
+                const x2 = (-b - Math.sqrt(D)) / (2 * a);
+                html += `<div><strong>Langkah 3:</strong> Masukkan ke rumus ABC $\\displaystyle x = \\frac{-(${b}) \\pm \\sqrt{${D}}}{2(${a})}$.</div>`;
+                html += `<div class="text-emerald-400 font-bold pt-1">Hasil: $x_1 = ${x1.toFixed(2)}$ dan $x_2 = ${x2.toFixed(2)}$</div>`;
+            } else if (D === 0) {
+                const x = -b / (2 * a);
+                html += `<div class="text-emerald-400 font-bold pt-1">Hasil: Memiliki 2 akar kembar $x_1 = x_2 = ${x.toFixed(2)}$</div>`;
+            } else {
+                html += `<div class="text-rose-400 font-bold pt-1">Hasil: Diskriminan $D < 0$, tidak memiliki akar real (Akar Imajiner).</div>`;
+            }
+
+            resBox.innerHTML = html;
+            renderMath();
+        }
+
+        /* ----------------------------------------------------
+           DATASET: 20 LATIHAN SOAL VARIATIF
+        ---------------------------------------------------- */
+        const latihanData = [
+            {
+                type: 'mcq',
+                question: 'Bentuk umum persamaan kuadrat adalah $ax^2 + bx + c = 0$. Manakah syarat nilai $a$ yang benar?',
+                options: ['$a = 0$', '$a \\neq 0$', '$a < 0$', '$a > 1$'],
+                answer: 1,
+                hint: 'Koefisien variabel $x^2$ tidak boleh nol agar derajat tertinggi tetap 2.',
+                explain: 'Jika $a=0$, suku $x^2$ hilang dan persamaan berubah menjadi persamaan linear.'
+            },
+            {
+                type: 'mcq',
+                question: 'Tentukan akar-akar persamaan kuadrat murni $x^2 - 25 = 0$.',
+                options: ['$x = 5$ saja', '$x = -5$ dan $x = 5$', '$x = 25$ dan $x = -25$', '$x = 0$'],
+                answer: 1,
+                hint: 'Gunakan bentuk selisih dua kuadrat $a^2 - b^2 = (a-b)(a+b)$.',
+                explain: '$x^2 - 25 = (x-5)(x+5) = 0 \\Rightarrow x_1 = 5, x_2 = -5$.'
+            },
+            {
+                type: 'fill',
+                question: 'Berapakah nilai konstanta $c$ pada persamaan kuadrat $3x^2 - 7x + 12 = 0$?',
+                answer: '12',
+                hint: 'Konstanta adalah suku murni tanpa variabel $x$.',
+                explain: 'Pada bentuk umum $ax^2+bx+c=0$, nilai $a=3, b=-7,$ dan $c=12$.'
+            },
+            {
+                type: 'mcq',
+                question: 'Jika akar-akar persamaan $x^2 - 6x + 8 = 0$ adalah $x_1$ dan $x_2$, berapakah nilai $x_1 + x_2$?',
+                options: ['-6', '6', '8', '-8'],
+                answer: 1,
+                hint: 'Gunakan sifat jumlah akar Rumus Vieta: $x_1 + x_2 = -b / a$.',
+                explain: '$x_1 + x_2 = -(-6)/1 = 6$.'
+            },
+            {
+                type: 'tf',
+                question: 'Benar atau Salah: Jika nilai Diskriminan $D = 0$, maka persamaan kuadrat memiliki dua akar real berbeda.',
+                answer: false,
+                hint: '$D=0$ menghasilkan satu akar tunggal / dua akar kembar.',
+                explain: 'Salah! Jika $D=0$, maka persamaan kuadrat memiliki dua akar real KEMBAR/SAMA.'
+            },
+            {
+                type: 'mcq',
+                question: 'Hitung nilai Diskriminan ($D$) dari persamaan $x^2 + 6x + 9 = 0$.',
+                options: ['36', '18', '0', '-9'],
+                answer: 2,
+                hint: 'Gunakan $D = b^2 - 4ac$.',
+                explain: '$D = (6)^2 - 4(1)(9) = 36 - 36 = 0$.'
+            },
+            {
+                type: 'mcq',
+                question: 'Hasil pemfaktoran dari $x^2 + 7x + 12 = 0$ adalah...',
+                options: ['$(x+3)(x+4)=0$', '$(x+2)(x+6)=0$', '$(x-3)(x-4)=0$', '$(x+1)(x+12)=0$'],
+                answer: 0,
+                hint: 'Cari 2 angka dikali $= 12$ dan dijumlah $= 7$.',
+                explain: '$3 \\times 4 = 12$ dan $3 + 4 = 7$. Maka $(x+3)(x+4)=0$.'
+            },
+            {
+                type: 'fill',
+                question: 'Berapakah nilai perkalian akar-akar ($x_1 \\cdot x_2$) dari persamaan $x^2 - 5x + 10 = 0$?',
+                answer: '10',
+                hint: 'Sifat perkalian akar Vieta $x_1 \\cdot x_2 = c / a$.',
+                explain: '$x_1 \\cdot x_2 = c/a = 10/1 = 10$.'
+            },
+            {
+                type: 'mcq',
+                question: 'Metode melengkapkan kuadrat sempurna mengubah $x^2 + 8x$ menjadi $(x + 4)^2 - ...$',
+                options: ['4', '8', '16', '32'],
+                answer: 2,
+                hint: '$(x+4)^2 = x^2 + 8x + 16$.',
+                explain: '$(x+4)^2 = x^2 + 8x + 16$, sehingga $x^2 + 8x = (x+4)^2 - 16$.'
+            },
+            {
+                type: 'mcq',
+                question: 'Manakah di antara persamaan berikut yang TIDAK memiliki akar real ($D < 0$)?',
+                options: ['$x^2 - 9 = 0$', '$x^2 + 4x + 4 = 0$', '$x^2 + 2x + 5 = 0$', '$x^2 - 5x + 4 = 0$'],
+                answer: 2,
+                hint: 'Cek nilai $b^2 - 4ac < 0$.',
+                explain: 'Pada $x^2+2x+5=0$, $D = 2^2 - 4(1)(5) = 4 - 20 = -16 < 0$.'
+            },
+            {
+                type: 'fill',
+                question: 'Jika salah satu akar dari $x^2 + ax - 12 = 0$ adalah $x = 3$, tentukan nilai $a$!',
+                answer: '1',
+                hint: 'Substitusikan $x=3$ ke dalam persamaan.',
+                explain: '$(3)^2 + a(3) - 12 = 0 \\Rightarrow 9 + 3a - 12 = 0 \\Rightarrow 3a = 3 \\Rightarrow a = 1$.'
+            },
+            {
+                type: 'tf',
+                question: 'Benar atau Salah: Rumus ABC dapat digunakan untuk mencari akar-akar persamaan kuadrat dalam segala jenis kondisi.',
+                answer: true,
+                hint: 'Rumus ABC adalah metode umum serbaguna.',
+                explain: 'Benar! Rumus ABC dapat selalu diandalkan untuk akar real maupun imajiner.'
+            },
+            {
+                type: 'mcq',
+                question: 'Persamaan kuadrat baru yang memiliki akar-akar $x_1 = 3$ dan $x_2 = 4$ adalah...',
+                options: ['$x^2 - 7x + 12 = 0$', '$x^2 + 7x + 12 = 0$', '$x^2 - 12x + 7 = 0$', '$x^2 + 12x - 7 = 0$'],
+                answer: 0,
+                hint: 'Gunakan bentuk $(x - x_1)(x - x_2) = 0$.',
+                explain: '$(x - 3)(x - 4) = x^2 - 7x + 12 = 0$.'
+            },
+            {
+                type: 'mcq',
+                question: 'Sebuah bola dilempar ke atas dengan fungsi tinggi $h(t) = 20t - 5t^2$. Berapakah waktu $t$ saat bola mencapai tanah kembali ($h=0$)?',
+                options: ['2 detik', '4 detik', '5 detik', '10 detik'],
+                answer: 1,
+                hint: 'Faktorkan $20t - 5t^2 = 0 \\Rightarrow 5t(4 - t) = 0$.',
+                explain: '$5t(4 - t) = 0 \\Rightarrow t = 0$ (saat awal) atau $t = 4$ detik.'
+            },
+            {
+                type: 'fill',
+                question: 'Berapakah akar positif dari persamaan kuadrat $x^2 - 36 = 0$?',
+                answer: '6',
+                hint: '$x^2 = 36$.',
+                explain: '$x = \\pm 6$, akar positifnya adalah 6.'
+            },
+            {
+                type: 'mcq',
+                question: 'Grafik fungsi kuadrat $y = ax^2 + bx + c$ akan terbuka ke ATAS jika nilai koefisien $a$ bernilai...',
+                options: ['Positif ($a > 0$)', 'Negatif ($a < 0$)', 'Nol ($a = 0$)', 'Satu ($a = 1$)'],
+                answer: 0,
+                hint: 'Tanda koefisien $a$ menentukan arah kecekungan kurva parabola.',
+                explain: 'Jika $a > 0$, parabola terbuka ke atas (memiliki titik balik minimum).'
+            },
+            {
+                type: 'tf',
+                question: 'Benar atau Salah: Akar-akar dari $x^2 + 5x = 0$ adalah $x = 0$ dan $x = -5$.',
+                answer: true,
+                hint: 'Faktorkan $x(x + 5) = 0$.',
+                explain: 'Benar! $x(x + 5) = 0 \\Rightarrow x = 0$ atau $x = -5$.'
+            },
+            {
+                type: 'mcq',
+                question: 'Sumbu simetri dari grafik $y = x^2 - 8x + 12$ terletak pada garis $x = ...$',
+                options: ['4', '-4', '8', '-8'],
+                answer: 0,
+                hint: 'Rumus sumbu simetri $x = -b / (2a)$.',
+                explain: '$x = -(-8) / (2 \\cdot 1) = 8 / 2 = 4$.'
+            },
+            {
+                type: 'mcq',
+                question: 'Luas kebun persegi panjang dinyatakan oleh $L = x(x + 2) = 35 \\text{ m}^2$. Berapakah nilai $x$?',
+                options: ['5', '7', '10', '3'],
+                answer: 0,
+                hint: '$x^2 + 2x - 35 = 0 \\Rightarrow (x+7)(x-5)=0$.',
+                explain: '$(x+7)(x-5)=0 \\Rightarrow x=5$ (karena ukuran panjang selalu positif).'
+            },
+            {
+                type: 'fill',
+                question: 'Berapakah jumlah akar-akar dari persamaan $2x^2 - 10x + 12 = 0$?',
+                answer: '5',
+                hint: '$x_1 + x_2 = -b / a$.',
+                explain: '$x_1 + x_2 = -(-10)/2 = 5$.'
+            }
+        ];
+
+        let currentLatIdx = 0;
+        let userLatAnswers = {};
+
+        function renderLatihanQuestion() {
+            const q = latihanData[currentLatIdx];
+            const container = document.getElementById('latihanCard');
+            document.getElementById('latCurrentNum').innerText = currentLatIdx + 1;
+            document.getElementById('latProgressBar').style.width = `${((currentLatIdx + 1) / 20) * 100}%`;
+            document.getElementById('btnLatPrev').disabled = (currentLatIdx === 0);
+
+            let html = `<div class="space-y-3">
+                <div class="inline-block px-2.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-bold uppercase tracking-wider">Tipe: ${q.type.toUpperCase()}</div>
+                <h3 class="text-sm sm:text-base font-semibold text-slate-100">${q.question}</h3>
+            </div>`;
+
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-4">`;
+                q.options.forEach((opt, idx) => {
+                    const isSelected = userLatAnswers[currentLatIdx] === idx;
+                    html += `<button onclick="selectLatihanMCQ(${idx})" class="p-3 rounded-xl border text-left text-xs font-medium transition ${isSelected ? 'bg-blue-600 border-blue-400 text-white shadow-lg' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-blue-500/50'}">
+                        <span class="font-bold mr-2">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                    </button>`;
+                });
+                html += `</div>`;
+            } else if (q.type === 'fill') {
+                const val = userLatAnswers[currentLatIdx] !== undefined ? userLatAnswers[currentLatIdx] : '';
+                html += `<div class="my-4">
+                    <label class="block text-xs text-slate-400 mb-1">Ketikkan jawaban berupa angka:</label>
+                    <input type="text" id="inputLatFill" value="${val}" oninput="saveLatFill(this.value)" placeholder="Contoh: 5" class="w-full sm:w-64 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:border-blue-500 outline-none">
+                </div>`;
+            } else if (q.type === 'tf') {
+                const ans = userLatAnswers[currentLatIdx];
+                html += `<div class="flex gap-3 my-4">
+                    <button onclick="selectLatihanTF(true)" class="flex-1 p-3 rounded-xl border text-center font-bold text-xs ${ans === true ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-emerald-500/50'}">
+                        <i class="fa-solid fa-check mr-1"></i> BENAR
+                    </button>
+                    <button onclick="selectLatihanTF(false)" class="flex-1 p-3 rounded-xl border text-center font-bold text-xs ${ans === false ? 'bg-rose-600 border-rose-400 text-white' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-rose-500/50'}">
+                        <i class="fa-solid fa-xmark mr-1"></i> SALAH
+                    </button>
+                </div>`;
+            }
+
+            // Explanation box if answered
+            if (userLatAnswers[currentLatIdx] !== undefined) {
+                let isCorrect = false;
+                if (q.type === 'mcq') isCorrect = (userLatAnswers[currentLatIdx] === q.answer);
+                else if (q.type === 'fill') isCorrect = (String(userLatAnswers[currentLatIdx]).trim() === String(q.answer).trim());
+                else if (q.type === 'tf') isCorrect = (userLatAnswers[currentLatIdx] === q.answer);
+
+                html += `<div class="p-3 rounded-xl text-xs ${isCorrect ? 'bg-emerald-950/40 border border-emerald-500/30 text-emerald-300' : 'bg-rose-950/40 border border-rose-500/30 text-rose-300'}">
+                    <div class="font-bold flex items-center gap-1.5 mb-1">
+                        <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark text-rose-400'}"></i>
+                        ${isCorrect ? 'Jawaban Anda Tepat!' : 'Jawaban Kurang Tepat!'}
+                    </div>
+                    <div>${q.explain}</div>
+                </div>`;
+            }
+
+            container.innerHTML = html;
+            renderMath();
+        }
+
+        function selectLatihanMCQ(optIdx) {
+            userLatAnswers[currentLatIdx] = optIdx;
+            const q = latihanData[currentLatIdx];
+            playSound(optIdx === q.answer ? 'correct' : 'wrong');
+            renderLatihanQuestion();
+        }
+
+        function saveLatFill(val) {
+            userLatAnswers[currentLatIdx] = val;
+            const q = latihanData[currentLatIdx];
+            if (val.trim() === String(q.answer).trim()) playSound('correct');
+        }
+
+        function selectLatihanTF(val) {
+            userLatAnswers[currentLatIdx] = val;
+            const q = latihanData[currentLatIdx];
+            playSound(val === q.answer ? 'correct' : 'wrong');
+            renderLatihanQuestion();
+        }
+
+        function prevLatihan() {
+            if (currentLatIdx > 0) {
+                currentLatIdx--;
+                playSound('click');
+                renderLatihanQuestion();
+            }
+        }
+
+        function nextLatihan() {
+            if (currentLatIdx < latihanData.length - 1) {
+                currentLatIdx++;
+                playSound('click');
+                renderLatihanQuestion();
+            }
+        }
+
+        function showLatihanHint() {
+            playSound('click');
+            const q = latihanData[currentLatIdx];
+            const modal = document.createElement('div');
+            modal.className = "fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50";
+            modal.innerHTML = `<div class="glass-panel p-5 rounded-2xl max-w-md w-full border border-amber-500/30 space-y-3">
+                <div class="flex justify-between items-center text-amber-400 font-bold text-sm">
+                    <span><i class="fa-solid fa-lightbulb"></i> Petunjuk Soal</span>
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" class="text-slate-400 hover:text-white">&times;</button>
+                </div>
+                <p class="text-xs text-slate-200 leading-relaxed">${q.hint}</p>
+                <button onclick="this.parentElement.parentElement.remove()" class="w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl">Tutup Petunjuk</button>
+            </div>`;
+            document.body.appendChild(modal);
+            renderMath();
+        }
+
+        /* ----------------------------------------------------
+           DATASET: EVALUASI (20 SOAL PILIHAN GANDA SMA FASE F)
+        ---------------------------------------------------- */
+        const evaluasiData = [
+            {
+                question: '1. Bentuk umum dari persamaan kuadrat adalah $ax^2 + bx + c = 0$. Manakah di antara pilihan berikut yang MERUPAKAN persamaan kuadrat?',
+                options: ['$2x + 5 = 0$', '$x^3 - 2x^2 + 1 = 0$', '$3x^2 - 4x + 1 = 0$', '$\\frac{2}{x} + 3 = 0$', '$x^4 - 16 = 0$'],
+                answer: 2
+            },
+            {
+                question: '2. Akar-akar dari persamaan kuadrat $x^2 - 9x + 20 = 0$ adalah...',
+                options: ['$x = 4$ dan $x = 5$', '$x = -4$ dan $x = -5$', '$x = 2$ dan $x = 10$', '$x = -2$ dan $x = -10$', '$x = 1$ dan $x = 20$'],
+                answer: 0
+            },
+            {
+                question: '3. Berapakah nilai Diskriminan ($D$) dari persamaan kuadrat $3x^2 - 5x + 2 = 0$?',
+                options: ['1', '25', '49', '-1', '12'],
+                answer: 0
+            },
+            {
+                question: '4. Jika nilai Diskriminan $D = 0$, maka sifat akar-akar persamaan kuadrat adalah...',
+                options: ['Dua akar real berbeda', 'Dua akar real kembar (sama)', 'Akar tidak real (imajiner)', 'Satu akar positif satu negatif', 'Akar tidak berhingga'],
+                answer: 1
+            },
+            {
+                question: '5. Sumbu simetri dari parabola $y = 2x^2 - 8x + 5$ berada di garis $x = ...$',
+                options: ['2', '-2', '4', '-4', '8'],
+                answer: 0
+            },
+            {
+                question: '6. Jika $x_1$ dan $x_2$ adalah akar-akar dari $2x^2 - 12x + 16 = 0$, berapakah nilai dari $x_1 + x_2$?',
+                options: ['6', '-6', '12', '8', '-8'],
+                answer: 0
+            },
+            {
+                question: '7. Berapakah nilai perkalian akar-akar ($x_1 \\cdot x_2$) dari persamaan $x^2 + 5x - 14 = 0$?',
+                options: ['-14', '14', '-5', '5', '7'],
+                answer: 0
+            },
+            {
+                question: '8. Persamaan kuadrat baru yang memiliki akar-akar $x_1 = 2$ dan $x_2 = -7$ adalah...',
+                options: ['$x^2 + 5x - 14 = 0$', '$x^2 - 5x - 14 = 0$', '$x^2 + 9x + 14 = 0$', '$x^2 - 9x + 14 = 0$', '$x^2 - 14x + 5 = 0$'],
+                answer: 0
+            },
+            {
+                question: '9. Bentuk pemfaktoran yang benar dari $2x^2 + 7x + 3 = 0$ adalah...',
+                options: ['$(2x + 1)(x + 3) = 0$', '$(2x + 3)(x + 1) = 0$', '$(2x - 1)(x - 3) = 0$', '$(2x - 3)(x - 1) = 0$', '$(x + 2)(2x + 3) = 0$'],
+                answer: 0
+            },
+            {
+                question: '10. Dengan metode melengkapkan kuadrat sempurna, bentuk $x^2 + 10x + 21 = 0$ diubah menjadi $(x + 5)^2 = ...$',
+                options: ['4', '25', '21', '16', '9'],
+                answer: 0
+            },
+            {
+                question: '11. Manakah jenis akar dari persamaan kuadrat $x^2 + 4x + 8 = 0$?',
+                options: ['Dua akar real berlainan', 'Dua akar real kembar', 'Akar tidak real (imajiner)', 'Akar rasional berlainan', 'Satu akar nol'],
+                answer: 2
+            },
+            {
+                question: '12. Tinggi bola $h(t)$ dalam meter setelah $t$ detik dilempar ke atas memenuhi $h(t) = 30t - 5t^2$. Bola akan kembali menyentuh tanah pada $t = ...$',
+                options: ['6 detik', '3 detik', '5 detik', '10 detik', '15 detik'],
+                answer: 0
+            },
+            {
+                question: '13. Sebuah luas persegi panjang dinyatakan dengan $L = x(x + 3) = 40\\text{ cm}^2$. Berapakah nilai $x$?',
+                options: ['5 cm', '8 cm', '4 cm', '10 cm', '2 cm'],
+                answer: 0
+            },
+            {
+                question: '14. Jika salah satu akar dari $x^2 + kx - 15 = 0$ adalah $x = 3$, berapakah nilai $k$?',
+                options: ['2', '-2', '5', '-5', '3'],
+                answer: 0
+            },
+            {
+                question: '15. Koordinat titik puncak (titik balik) parabola $y = -x^2 + 6x - 5$ adalah...',
+                options: ['(3, 4)', '(3, -4)', '(-3, 4)', '(6, -5)', '(0, -5)'],
+                answer: 0
+            },
+            {
+                question: '16. Penyelesaian dari persamaan kuadrat murni $4x^2 - 36 = 0$ adalah...',
+                options: ['$x = \\pm 3$', '$x = 9$', '$x = \\pm 9$', '$x = 3$ saja', '$x = -3$ saja'],
+                answer: 0
+            },
+            {
+                question: '17. Akar-akar dari persamaan kuadrat tak lengkap $5x^2 - 15x = 0$ adalah...',
+                options: ['$x = 0$ dan $x = 3$', '$x = 0$ dan $x = -3$', '$x = 3$ dan $x = 5$', '$x = -3$ dan $x = -5$', '$x = 0$ dan $x = 15$'],
+                answer: 0
+            },
+            {
+                question: '18. Parabola fungsi kuadrat $y = ax^2 + bx + c$ terbuka ke BAWAH jika...',
+                options: ['$a < 0$', '$a > 0$', '$a = 0$', '$b < 0$', '$c < 0$'],
+                answer: 0
+            },
+            {
+                question: '19. Fungsi keuntungan suatu perusahaan dirumuskan $L(x) = -x^2 + 20x$. Keuntungan maksimum tercapai saat $x = ...$',
+                options: ['10', '20', '5', '15', '100'],
+                answer: 0
+            },
+            {
+                question: '20. Jika $x_1$ dan $x_2$ adalah akar dari $x^2 - 4x + 3 = 0$, maka persamaan kuadrat baru yang akar-akarnya dua kali akar semula ($2x_1$ dan $2x_2$) adalah...',
+                options: ['$x^2 - 8x + 12 = 0$', '$x^2 - 4x + 6 = 0$', '$x^2 - 8x + 6 = 0$', '$2x^2 - 8x + 6 = 0$', '$x^2 - 12x + 8 = 0$'],
+                answer: 0
+            }
+        ];
+
+        let currentEvalIdx = 0;
+        let userEvalAnswers = {};
+        let evalTimerInterval = null;
+        let evalTimeSeconds = 25 * 60;
+
+        function startEvaluasi() {
+            playSound('click');
+            currentEvalIdx = 0;
+            userEvalAnswers = {};
+            evalTimeSeconds = 25 * 60;
+
+            document.getElementById('evalIntro').classList.add('hidden');
+            document.getElementById('evalResult').classList.add('hidden');
+            document.getElementById('evalTest').classList.remove('hidden');
+
+            startTimer();
+            renderEvalQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(evalTimerInterval);
+            evalTimerInterval = setInterval(() => {
+                evalTimeSeconds--;
+                const m = Math.floor(evalTimeSeconds / 60);
+                const s = evalTimeSeconds % 60;
+                document.getElementById('evalTimer').innerText = `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+
+                if (evalTimeSeconds <= 0) {
+                    clearInterval(evalTimerInterval);
+                    finishEvaluasi();
+                }
+            }, 1000);
+        }
+
+        function renderEvalQuestion() {
+            const q = evaluasiData[currentEvalIdx];
+            document.getElementById('evalNum').innerText = currentEvalIdx + 1;
+
+            const box = document.getElementById('evalQuestionBox');
+            let html = `<div>
+                <h3 class="text-sm sm:text-base font-semibold text-slate-100 mb-4">${q.question}</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = userEvalAnswers[currentEvalIdx] === idx;
+                html += `<button onclick="selectEvalOption(${idx})" class="p-3.5 rounded-xl border text-left text-xs font-medium transition ${isSelected ? 'bg-purple-600 border-purple-400 text-white shadow-lg' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-purple-500/50'}">
+                    <span class="font-bold mr-2">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>`;
+            });
+
+            html += `</div></div>`;
+            box.innerHTML = html;
+
+            document.getElementById('btnEvalPrev').disabled = (currentEvalIdx === 0);
+            if (currentEvalIdx === evaluasiData.length - 1) {
+                document.getElementById('btnEvalNext').classList.add('hidden');
+                document.getElementById('btnEvalFinish').classList.remove('hidden');
+            } else {
+                document.getElementById('btnEvalNext').classList.remove('hidden');
+                document.getElementById('btnEvalFinish').classList.add('hidden');
+            }
+
+            renderMath();
+        }
+
+        function selectEvalOption(optIdx) {
+            playSound('click');
+            userEvalAnswers[currentEvalIdx] = optIdx;
+            renderEvalQuestion();
+        }
+
+        function prevEval() {
+            if (currentEvalIdx > 0) {
+                currentEvalIdx--;
+                playSound('click');
+                renderEvalQuestion();
+            }
+        }
+
+        function nextEval() {
+            if (currentEvalIdx < evaluasiData.length - 1) {
+                currentEvalIdx++;
+                playSound('click');
+                renderEvalQuestion();
+            }
+        }
+
+        function finishEvalPrompt() {
+            playSound('click');
+            finishEvaluasi();
+        }
+
+        function finishEvaluasi() {
+            clearInterval(evalTimerInterval);
+            let correct = 0;
+            evaluasiData.forEach((q, idx) => {
+                if (userEvalAnswers[idx] === q.answer) correct++;
+            });
+
+            const score = (correct / evaluasiData.length) * 100;
+
+            document.getElementById('evalTest').classList.add('hidden');
+            document.getElementById('evalResult').classList.remove('hidden');
+
+            document.getElementById('evalScoreText').innerText = Math.round(score);
+            document.getElementById('evalCorrectCount').innerText = `${correct} / ${evaluasiData.length}`;
+
+            const badge = document.getElementById('evalResultBadge');
+            const status = document.getElementById('evalStatusText');
+            const feedback = document.getElementById('evalFeedbackText');
+
+            if (score >= 75) {
+                playSound('correct');
+                if (window.confetti) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                badge.className = "w-20 h-20 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-3xl mx-auto";
+                badge.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                status.innerText = "TUNTAS (LULUS)";
+                status.className = "font-bold text-emerald-400 block text-base";
+                feedback.innerText = "Selamat! Anda telah memenuhi KKM dan menguasai materi Persamaan Kuadrat.";
+            } else {
+                playSound('wrong');
+                badge.className = "w-20 h-20 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center text-3xl mx-auto";
+                badge.innerHTML = '<i class="fa-solid fa-rotate-right"></i>';
+                status.innerText = "BELUM TUNTAS";
+                status.className = "font-bold text-rose-400 block text-base";
+                feedback.innerText = "Nilai Anda masih di bawah KKM (75). Pelajari kembali uraian materi dan ulangi tes.";
+            }
+        }
+
+        /* ----------------------------------------------------
+           APPLICATION INITIALIZATION
+        ---------------------------------------------------- */
+        window.onload = function() {
+            renderMath();
+            renderLatihanQuestion();
+        };
+    </script>
+</body>
+</html>
